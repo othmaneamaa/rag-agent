@@ -1,0 +1,37 @@
+# Environnement Python
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+dist/
+build/
+
+# Secrets
+.env
+
+# Artefacts lourds (reconstructibles, jamais dans Git)
+models/
+!models/.gitkeep
+!models/metrics.json
+data/
+!data/.gitkeep
+mlruns/
+mlflow.db
+
+# Éditeurs et système
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Tests
+.pytest_cache/
+.coverage
+htmlcov/
+
+# TP RAG
+.hypothesis/
+.mypy_cache/
+.ruff_cache/
