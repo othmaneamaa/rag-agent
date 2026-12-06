@@ -1,7 +1,7 @@
 # README - Agent de recherche documentaire (RAG)
 
 Projet réalisé dans le cadre du module **Développement et déploiement d'applications intelligentes**.
-Reconstruit sur l'architecture du TP de référence `sentiment-app`, adapté au RAG (Retrieval-Augmented Generation).
+
 
 ## Démarrage rapide
 
