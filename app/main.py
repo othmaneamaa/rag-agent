@@ -8,8 +8,8 @@ Endpoints :
 
 Datasets supportés : PIAF (French Wikipedia) + arXiv (scientific papers).
 """
-from pathlib import Path
 import sys
+from pathlib import Path
 
 RACINE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RACINE))
@@ -17,8 +17,8 @@ sys.path.insert(0, str(RACINE))
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
-from src.query import chercher
 from src.generate import repondre
+from src.query import chercher
 
 app = FastAPI(title="Agent de recherche documentaire (RAG)", version="2.0.0")
 
@@ -26,6 +26,7 @@ app = FastAPI(title="Agent de recherche documentaire (RAG)", version="2.0.0")
 class Question(BaseModel):
     question: str
     k: int = 4
+    dataset: str | None = None
 
 
 class Passage(BaseModel):
@@ -58,7 +59,7 @@ def racine():
     return {
         "nom": "Agent de recherche documentaire (RAG)",
         "version": "2.0.0",
-        "datasets": ["PIAF (French Wikipedia)", "arXiv (Computer Science)"],
+        "datasets": ["IEEE PDFs", "PIAF (French Wikipedia)", "arXiv (Computer Science)"],
         "embedding_model": "intfloat/multilingual-e5-small",
         "distance_threshold": 0.19,
         "endpoints": ["/search", "/ask", "/sources"],
@@ -66,12 +67,12 @@ def racine():
 
 
 @app.get("/search", response_model=ReponseSearch)
-def rechercher(question: str, k: int = 4):
-    """Recherche les passages les plus proches d'une question (sans LLM)."""
+def rechercher(question: str, k: int = 4, dataset: str | None = None):
+    """Recherche les passages les plus proches; dataset est facultatif."""
     if not question or not question.strip():
         raise HTTPException(status_code=400, detail="question vide")
 
-    passages = chercher(question, k=k)
+    passages = chercher(question, k=k, dataset=dataset)
     return {
         "question": question,
         "passages": passages,
@@ -80,12 +81,12 @@ def rechercher(question: str, k: int = 4):
 
 @app.post("/ask", response_model=ReponseAsk)
 def poser_question(payload: Question):
-    """Pose une question et retourne réponse + citations (RAG complet)."""
+    """Répond avec citations; sans dataset, recherche dans tous les corpus."""
     if not payload.question or not payload.question.strip():
         raise HTTPException(status_code=400, detail="question vide")
 
     try:
-        resultat = repondre(payload.question, k=payload.k)
+        resultat = repondre(payload.question, k=payload.k, dataset=payload.dataset)
         return {
             "question": resultat["question"],
             "reponse": resultat["reponse"],
@@ -93,18 +94,23 @@ def poser_question(payload: Question):
             "passages": resultat.get("passages"),
         }
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Erreur lors de la génération: {str(e)}")
+        raise HTTPException(
+            status_code=500,
+            detail=f"Erreur lors de la génération: {str(e)}",
+        ) from e
 
 
 @app.get("/sources")
 def lister_sources():
     """Liste les documents indexés."""
-    from src.query import _get_modele_et_collection
+    from rag.vector_store import creer_collection
     try:
-        _, collection = _get_modele_et_collection()
+        collection = creer_collection()
         count = collection.count()
+        ieee_count = creer_collection(dataset="ieee").count()
         return {
             "total_passages": count,
+            "ieee_passages": ieee_count,
             "note": "Utilisez /search pour interroger le corpus",
         }
     except Exception:

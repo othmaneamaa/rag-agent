@@ -1,0 +1,23 @@
+name: rag-agent
+
+entry_points:
+  ingest:
+    parameters:
+      source: {type: str, default: piaf+arxiv}
+      chunk_size: {type: int, default: 512}
+    command: "python src/ingest_combined.py --source {source} --chunk-size {chunk_size}"
+
+  evaluate:
+    parameters:
+      top_k: {type: int, default: 6}
+      threshold: {type: float, default: 0.19}
+    command: "python src/evaluate_mlflow.py --top-k {top_k} --threshold {threshold}"
+
+  ingest-ieee:
+    parameters:
+      chunk_size: {type: int, default: 512}
+      chunk_overlap: {type: int, default: 50}
+    command: "python src/ingest_ieee.py"
+
+  evaluate-ieee:
+    command: "python src/evaluate_ieee.py"

@@ -11,4 +11,4 @@ from pathlib import Path
 RACINE = Path(__file__).resolve().parents[1]
 
 # Version du package
-__version__ = "0.1.0"
+__version__ = "2.0.0"

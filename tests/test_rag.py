@@ -57,10 +57,66 @@ def test_requete_renvoie_passages(moteur_requete):
     if not questions:
         pytest.skip("Pas de questions dans corpus_exemple.csv")
     q = questions[0]["question"] if questions else "system"
-    passages = moteur_requete(q, k=3)
+    moteur_requete(q, k=3)
     # On ne verifie pas le nombre (depend du corpus), juste que ca ne plante pas
 
 
 def test_requete_vide_leve_erreur(moteur_requete):
     with pytest.raises(ValueError):
         moteur_requete("")
+
+
+def test_recherche_sans_dataset_fusionne_tous_les_corpus(monkeypatch):
+    from src import query
+
+    class Collection:
+        def count(self):
+            return 1
+
+    class Vecteur:
+        def tolist(self):
+            return [0.0]
+
+    collections = {None: Collection(), "ieee": Collection()}
+    monkeypatch.setattr(
+        query,
+        "_get_modele_et_collection",
+        lambda dataset=None: (object(), collections[dataset]),
+    )
+    monkeypatch.setattr(
+        "rag.embeddings.encoder",
+        lambda questions, modele: [Vecteur()],
+    )
+    resultats = {
+        collections[None]: {
+            "documents": [["passage PIAF", "passage arXiv"]],
+            "metadatas": [[
+                {"source": "piaf.txt", "page": 1, "dataset": "piaf"},
+                {"source": "paper.pdf", "page": 2, "dataset": "arxiv"},
+            ]],
+            "distances": [[0.12, 0.10]],
+        },
+        collections["ieee"]: {
+            "documents": [["passage IEEE"]],
+            "metadatas": [[
+                {"source": "ieee.pdf", "page": 3, "dataset": "ieee"},
+            ]],
+            "distances": [[0.08]],
+        },
+    }
+    appels = []
+
+    def rechercher(collection, vecteur, k, where=None):
+        appels.append((collection, k, where))
+        return resultats[collection]
+
+    monkeypatch.setattr("rag.vector_store.rechercher", rechercher)
+
+    passages = query.chercher("question sans corpus imposé", k=2)
+
+    assert [passage["dataset"] for passage in passages] == ["ieee", "arxiv"]
+    assert [appel[0] for appel in appels] == [
+        collections[None],
+        collections["ieee"],
+    ]
+    assert all(appel[1:] == (2, None) for appel in appels)

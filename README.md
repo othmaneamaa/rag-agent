@@ -127,6 +127,42 @@ Conformément aux exigences du projet RAG thématique dans le domaine de l'**Inf
 pytest -q
 ```
 
+## Architecture MLOps
+
+Le dépôt suit l'organisation du TP `sentiment-app` adaptée au RAG :
+
+- `dvc.yaml` : pipeline reproductible `ingest` puis `evaluate`
+- `params.yaml` : chunking, modèle d'embedding, seuil et seuil de promotion
+- `DVC` : versionnement des corpus et des artefacts lourds
+- `MLproject` / `python_env.yaml` : rejouer les étapes avec MLflow Projects
+- `mlflow.db` : suivi des expériences et des métriques RAG
+- `src/promote_rag.py` : promotion basée sur `Recall@3`
+- `pyproject.toml` : paquet Python installable
+- `.github/workflows/ci.yml` : diagnostic, qualité, tests et build
+
+### Corpus IEEE
+
+Les nouveaux fichiers `data/pdfs/ieee_*.pdf` sont indexés dans une collection ChromaDB distincte (`models/chroma_ieee`) afin de préserver l'index historique PIAF/arXiv.
+
+```powershell
+python src\ingest_ieee.py
+python src\evaluate_ieee.py
+```
+
+Les questions de référence sont dans `data/questions_ieee.csv`. L'interface Streamlit permet de choisir le corpus IEEE, PIAF ou arXiv. Le seuil IEEE est réglé séparément dans `params.yaml` (`evaluate.ieee_threshold`).
+Pour rejouer uniquement l'indexation et l'évaluation IEEE avec DVC, utilisez `dvc repro ingest_ieee evaluate_ieee`.
+
+```bash
+make setup
+make check
+make pipeline
+make evaluate
+make promote
+make test
+make lint
+make build
+```
+
 ## Licence
 
 Projet pédagogique - cours Développement et déploiement d'applications intelligentes.

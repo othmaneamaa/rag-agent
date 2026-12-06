@@ -1,0 +1,65 @@
+schema: '2.0'
+stages:
+  ingest_ieee:
+    cmd: python src/ingest_ieee.py
+    deps:
+    - path: data/pdfs
+      hash: md5
+      md5: eabd948f05a3fb09142c3cb7fb51d6a2.dir
+      size: 13829686
+      nfiles: 8
+    - path: rag/chunking.py
+      hash: md5
+      md5: c71f5d2253eabb75f5713dd943543fe5
+      size: 4492
+    - path: rag/embeddings.py
+      hash: md5
+      md5: 38258095062bbb683b6eecc9be0e8bb3
+      size: 651
+    - path: rag/vector_store.py
+      hash: md5
+      md5: 21cce131de7d2698a48283ef5e42948d
+      size: 2534
+    - path: src/ingest_ieee.py
+      hash: md5
+      md5: f280a6ad5d719f664b2d842486cad2b7
+      size: 1564
+    params:
+      params.yaml:
+        ingest.chunk_overlap: 50
+        ingest.chunk_size: 512
+        ingest.embedding_model: intfloat/multilingual-e5-small
+    outs:
+    - path: models/chroma_ieee
+      hash: md5
+      md5: 4770e2690979ff9eca12719d76f6f5ea.dir
+      size: 4285156
+      nfiles: 5
+  evaluate_ieee:
+    cmd: python src/evaluate_ieee.py
+    deps:
+    - path: data/questions_ieee.csv
+      hash: md5
+      md5: 388fc6b465bf56441080fe95ad5c301c
+      size: 1382
+    - path: models/chroma_ieee
+      hash: md5
+      md5: 7e57aeebcc2393417eaf8fe4792938b7.dir
+      size: 4285156
+      nfiles: 5
+    - path: src/evaluate_ieee.py
+      hash: md5
+      md5: 9a097dc567e8018f5dbe6cb21fd25a0c
+      size: 1947
+    - path: src/query.py
+      hash: md5
+      md5: 0da84c955aae2e6cfa387edc27e2f356
+      size: 3338
+    params:
+      params.yaml:
+        evaluate.ieee_threshold: 0.19
+    outs:
+    - path: models/metrics_ieee.json
+      hash: md5
+      md5: ec2a14824d15154bbe6f0eb141f8069c
+      size: 105

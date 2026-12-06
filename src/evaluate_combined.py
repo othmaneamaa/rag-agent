@@ -41,7 +41,7 @@ def charger_questions_piaf() -> list[dict]:
 def charger_questions_arxiv() -> list[dict]:
     """Charge data/questions_reference.csv pour arXiv (question + source_attendue)."""
     chemin = RACINE / "data" / "questions_reference.csv"
-    questions = []
+    questions: list[dict[str, str]] = []
     if not chemin.exists():
         return questions
     with chemin.open(encoding="utf-8", newline="") as f:
@@ -121,7 +121,7 @@ def main():
         recalls_1 = recalls_3 = 0
         reciprocal_ranks = []
 
-        for q in q_piaf:
+        for index, q in enumerate(q_piaf, 1):
             passages = chercher(q["question"], k=10, dataset="piaf")
             title = q.get("title", "")
 
@@ -136,6 +136,8 @@ def main():
                     rr = 1.0 / i
                     break
             reciprocal_ranks.append(rr)
+            if index % 250 == 0:
+                print(f"   Progression PIAF: {index}/{len(q_piaf)} questions")
 
         n = len(q_piaf)
         recall_1 = recalls_1 / n if n else 0

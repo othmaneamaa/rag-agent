@@ -1,0 +1,37 @@
+name: RAG CI
+
+on: [push, pull_request]
+
+jobs:
+  validation:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Installer l'environnement
+        run: |
+          python -m venv .venv
+          . .venv/bin/activate
+          pip install -r requirements.txt
+          pip install -r requirements-dev.txt
+      - name: Diagnostic
+        run: |
+          . .venv/bin/activate
+          python scripts/check_setup.py
+      - name: Qualité
+        run: |
+          . .venv/bin/activate
+          ruff check .
+          mypy app rag src
+      - name: Tests
+        run: |
+          . .venv/bin/activate
+          pytest -q --cov=app --cov=rag --cov=src --cov-report=term-missing --cov-fail-under=0
+      - name: Construire la roue
+        run: |
+          . .venv/bin/activate
+          python -m build --wheel

@@ -22,14 +22,27 @@ import csv
 import sys
 import urllib.request
 from pathlib import Path
+from typing import TypedDict
 
 RACINE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RACINE))
 
 from src.config import ARTICLES, PDFS
 
+
+class PapierArxiv(TypedDict):
+    arxiv_id: str
+    slug: str
+    titre: str
+    auteurs: str
+    annee: str
+    domaine: str
+    abstract: str
+    sections: list[tuple[str, str]]
+    questions: list[str]
+
 # Papiers scientifiques de reference en Informatique & IA (ArXiv)
-PAPIERS_ARXIV = [
+PAPIERS_ARXIV: list[PapierArxiv] = [
     {
         "arxiv_id": "1706.03762",
         "slug": "arxiv_1706_03762_attention_is_all_you_need",
@@ -306,7 +319,7 @@ def preparer_dataset():
         f.unlink()
 
     print("\n1. Ecriture des articles scientifiques de reference et telechargement des PDFs...")
-    questions_corpus = []
+    questions_corpus: list[dict[str, str]] = []
 
     for item in PAPIERS_ARXIV:
         arxiv_id = item["arxiv_id"]
@@ -348,14 +361,14 @@ def preparer_dataset():
 
     # 4. Generation du fichier data/questions_reference.csv
     print("\n2. Generation des questions de reference (15 dans corpus, 5 refus hors corpus)...")
-    toutes_questions = questions_corpus + [
+    toutes_questions: list[dict[str, str]] = questions_corpus + [
         {"question": q_refus, "source_attendue": ""}
         for q_refus in QUESTIONS_REFUS_INFO
     ]
 
     csv_path = RACINE / "data" / "questions_reference.csv"
-    with csv_path.open("w", encoding="utf-8", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=["question", "source_attendue"])
+    with csv_path.open("w", encoding="utf-8", newline="") as fichier_csv:
+        writer = csv.DictWriter(fichier_csv, fieldnames=["question", "source_attendue"])
         writer.writeheader()
         writer.writerows(toutes_questions)
 
@@ -375,7 +388,7 @@ def preparer_dataset():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    args = parser.parse_args()
+    parser.parse_args()
     return preparer_dataset()
 
 

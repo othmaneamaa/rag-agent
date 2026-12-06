@@ -1,0 +1,6 @@
+outs:
+- md5: 2023534ac4844b9ce5215d74e7269736.dir
+  size: 12497
+  nfiles: 5
+  hash: md5
+  path: articles

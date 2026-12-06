@@ -1,0 +1,60 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rag-agent"
+dynamic = ["version"]
+description = "Agent RAG documentaire avec FastAPI, Streamlit, DVC et MLflow"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115,<0.116",
+    "uvicorn>=0.30,<0.31",
+    "pydantic>=2.9,<3",
+    "sentence-transformers>=3.2,<3.3",
+    "chromadb>=0.5,<0.6",
+    "pypdf>=4,<5",
+    "langchain-community>=0.3,<0.4",
+    "langchain-text-splitters>=0.3,<0.4",
+    "python-dotenv>=1,<2",
+]
+
+[project.optional-dependencies]
+ui = ["streamlit>=1.39,<2"]
+dev = [
+    "pytest>=8.3,<9",
+    "httpx>=0.27,<0.28",
+    "ruff>=0.8,<1",
+    "mypy>=1.13,<2",
+    "build>=1.2,<2",
+]
+
+[project.scripts]
+rag-agent = "rag_agent.cli:main"
+
+[tool.setuptools]
+packages = ["rag_agent", "rag", "src", "app", "ui"]
+
+[tool.setuptools.dynamic]
+version = { attr = "rag_agent.__version__" }
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+extend-exclude = ["notebooks"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B"]
+ignore = ["E402"]
+
+[tool.mypy]
+python_version = "3.11"
+mypy_path = "src"
+check_untyped_defs = true
+warn_unused_ignores = true
+ignore_missing_imports = true
+
+[tool.coverage.report]
+show_missing = true
+skip_empty = true

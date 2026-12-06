@@ -8,6 +8,7 @@ PDFS = DATA / "pdfs"
 ARTICLES = DATA / "articles"
 MODELS = RACINE / "models"
 CHROMA = MODELS / "chroma"
+CHROMA_IEEE = MODELS / "chroma_ieee"
 
 CHUNK_SIZE = int(os.getenv("CHUNK_SIZE", 1024))
 CHUNK_OVERLAP = int(os.getenv("CHUNK_OVERLAP", 100))
@@ -30,5 +31,5 @@ WIKIPEDIA_NB_ARTICLES = int(os.getenv("WIKIPEDIA_NB_ARTICLES", 200))
 # Seuil de distance pour le refus (PIAF multilingual-e5-small)
 SEUIL_DISTANCE = float(os.getenv("SEUIL_DISTANCE", 0.19))
 
-for d in (PDFS, ARTICLES, CHROMA):
+for d in (PDFS, ARTICLES, CHROMA, CHROMA_IEEE):
     d.mkdir(parents=True, exist_ok=True)

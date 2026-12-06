@@ -1,0 +1,65 @@
+stages:
+  ingest:
+    cmd: python src/ingest_combined.py
+    deps:
+      - src/ingest_combined.py
+      - rag/chunking.py
+      - rag/embeddings.py
+      - rag/vector_store.py
+      - data/train.csv
+      - data/pdfs
+      - data/articles
+    params:
+      - ingest.source
+      - ingest.chunk_size
+      - ingest.chunk_overlap
+      - ingest.embedding_model
+    outs:
+      - models/chroma
+
+  ingest_ieee:
+    cmd: python src/ingest_ieee.py
+    deps:
+      - src/ingest_ieee.py
+      - rag/chunking.py
+      - rag/embeddings.py
+      - rag/vector_store.py
+      - data/pdfs
+    params:
+      - ingest.chunk_size
+      - ingest.chunk_overlap
+      - ingest.embedding_model
+    outs:
+      - models/chroma_ieee
+
+  evaluate:
+    cmd: python src/evaluate_mlflow.py
+    deps:
+      - src/evaluate_mlflow.py
+      - src/evaluate_combined.py
+      - src/query.py
+      - rag/embeddings.py
+      - rag/vector_store.py
+      - models/chroma
+      - data/train.csv
+      - data/questions_reference.csv
+      - data/questions_hors_corpus.csv
+    params:
+      - evaluate.top_k
+      - evaluate.threshold
+    metrics:
+      - models/metrics_combined.json:
+          cache: false
+
+  evaluate_ieee:
+    cmd: python src/evaluate_ieee.py
+    deps:
+      - src/evaluate_ieee.py
+      - src/query.py
+      - data/questions_ieee.csv
+      - models/chroma_ieee
+    params:
+      - evaluate.ieee_threshold
+    metrics:
+      - models/metrics_ieee.json:
+          cache: false

@@ -9,8 +9,19 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-REQUIRED_DIRS = ["data", "models", "app", "ui", "tests", "scripts", "rag"]
-REQUIRED_FILES = ["README.md", "requirements.txt", ".gitignore"]
+REQUIRED_DIRS = ["data", "models", "app", "ui", "tests", "scripts", "rag", "docs"]
+REQUIRED_FILES = [
+    "README.md",
+    "requirements.txt",
+    "requirements-dev.txt",
+    "pyproject.toml",
+    "Makefile",
+    ".gitignore",
+    "dvc.yaml",
+    "params.yaml",
+    "MLproject",
+    "python_env.yaml",
+]
 CORE_PACKAGES = {
     "pandas": "pandas",
     "fastapi": "fastapi",

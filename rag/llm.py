@@ -7,8 +7,8 @@ from dotenv import load_dotenv
 load_dotenv()
 
 from src.config import (
-    OLLAMA_BASE_URL,
     LLM_MODEL,
+    OLLAMA_BASE_URL,
 )
 
 # Import GROQ_API_KEY et GROQ_MODEL APRES load_dotenv pour qu'ils soient chargés
@@ -61,9 +61,9 @@ def generer(prompt: str, model: str | None = None, temperature: float = 0.1) -> 
             options={"temperature": temperature},
         )
         return reponse["message"]["content"]
-    except Exception as e:
+    except Exception:
         return (
-            f"**[Information LLM : Ollama local en attente]**\n\n"
-            f"Les extraits pertinents ont été **correctement récupérés et sourcés ci-dessous** depuis la base vectorielle ChromaDB.\n\n"
-            f"*(Pour activer la synthèse générée par LLM : lancez `ollama run llama3.2` ou configurez votre clé Groq gratuite dans `.env` avec `LLM_MODE=groq`).*"
+            "**[Information LLM : Ollama local en attente]**\n\n"
+            "Les extraits pertinents ont été **correctement récupérés et sourcés ci-dessous** depuis la base vectorielle ChromaDB.\n\n"
+            "*(Pour activer la synthèse générée par LLM : lancez `ollama run llama3.2` ou configurez votre clé Groq gratuite dans `.env` avec `LLM_MODE=groq`).*"
         )

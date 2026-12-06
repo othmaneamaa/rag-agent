@@ -77,7 +77,7 @@ def evaluer_piaf():
     print("Evaluation RAG sur dataset PIAF")
     print("=" * 60)
     print(f"Seuil de distance: {SEUIL_DISTANCE}")
-    print(f"Modele d'embedding: intfloat/multilingual-e5-small")
+    print("Modele d'embedding: intfloat/multilingual-e5-small")
     print()
 
     questions_corpus = charger_questions_corpus()

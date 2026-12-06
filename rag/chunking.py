@@ -2,11 +2,10 @@
 import re
 from pathlib import Path
 
-from langchain_community.document_loaders import PyPDFLoader
 from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-from src.config import PDFS, ARTICLES, CHUNK_SIZE, CHUNK_OVERLAP
+from src.config import ARTICLES, CHUNK_OVERLAP, CHUNK_SIZE, PDFS
 
 # Marqueurs de pages non informatives (pages de garde, remerciements, liens, etc.)
 MOTS_INUTILES = [
@@ -37,9 +36,13 @@ def page_utile(texte: str) -> bool:
     return True
 
 
-def charger_documents(dossier: Path = PDFS):
+def charger_documents(
+    dossier: Path = PDFS,
+    pattern: str = "*.pdf",
+    dataset: str | None = None,
+):
     """Charge tous les PDF d'un dossier en documents LangChain, en ignorant les pages non informatives."""
-    documents = []
+    documents: list[Document] = []
     if not dossier.exists():
         return documents
     try:
@@ -49,7 +52,7 @@ def charger_documents(dossier: Path = PDFS):
         return documents
 
     pages_ignorees = 0
-    for pdf in sorted(dossier.glob("*.pdf")):
+    for pdf in sorted(dossier.glob(pattern)):
         try:
             loader = PyPDFLoader(str(pdf))
             for page in loader.load():
@@ -60,6 +63,8 @@ def charger_documents(dossier: Path = PDFS):
                 page.page_content = texte
                 page.metadata["source"] = pdf.name
                 page.metadata["page"] = page.metadata.get("page", 0) + 1
+                if dataset is not None:
+                    page.metadata["dataset"] = dataset
                 documents.append(page)
         except Exception as e:
             print(f"   Erreur lors de la lecture du PDF {pdf.name} : {e}")
@@ -70,7 +75,7 @@ def charger_documents(dossier: Path = PDFS):
 
 def charger_articles(dossier: Path = ARTICLES):
     """Charge tous les articles texte (.txt) d'un dossier en documents LangChain."""
-    documents = []
+    documents: list[Document] = []
     if not dossier.exists():
         return documents
     articles_ignores = 0
@@ -106,11 +111,11 @@ def charger_tous_documents(dossier_pdfs: Path = PDFS, dossier_articles: Path = A
     return documents
 
 
-def decouper(documents):
+def decouper(documents, chunk_size: int | None = None, chunk_overlap: int | None = None):
     """Decoupe les documents en passages de taille fixe avec chevauchement."""
     splitter = RecursiveCharacterTextSplitter(
-        chunk_size=CHUNK_SIZE,
-        chunk_overlap=CHUNK_OVERLAP,
+        chunk_size=chunk_size or CHUNK_SIZE,
+        chunk_overlap=chunk_overlap if chunk_overlap is not None else CHUNK_OVERLAP,
         length_function=len,
         separators=["\n\n", "\n", ".", " ", ""],
     )

@@ -5,15 +5,15 @@ arXiv Dataset: 5 papers scientifiques (Attention, BERT, RAG, LoRA, ResNet)
 Usage : streamlit run ui/app_streamlit.py
 """
 import json
-from pathlib import Path
 import sys
+from pathlib import Path
 
 import streamlit as st
 
 RACINE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RACINE))
 
-from src.config import PDFS, ARTICLES, MODELS, DATASET_SOURCE
+from src.config import ARTICLES, DATASET_SOURCE, PDFS
 from src.generate import repondre
 from src.query import SEUIL_DISTANCE
 
@@ -25,8 +25,8 @@ st.set_page_config(
 
 st.title("📚 Agent de recherche documentaire (RAG)")
 st.caption(
-    f"Datasets: {DATASET_SOURCE} | Embedding: intfloat/multilingual-e5-small | "
-    f"Seuil distance cosinus: {SEUIL_DISTANCE}"
+    "La recherche sélectionne automatiquement les passages pertinents parmi "
+    "tous les documents indexés (PDF IEEE, articles arXiv et PIAF)."
 )
 
 tab_question, tab_corpus, tab_eval = st.tabs(
@@ -38,7 +38,7 @@ with tab_question:
     with col1:
         question = st.text_area(
             "Votre question :",
-            value="Quand Antoine Lavoisier est-il né ?",
+            value="What role does reachability analysis play in the SanDRA framework?",
             height=100,
         )
     with col2:
@@ -86,15 +86,32 @@ with tab_corpus:
         paragraphes = json.loads(piaf_json.read_text(encoding="utf-8"))
         st.write(f"PIAF : **{len(paragraphes)} paragraphes** Wikipedia FR")
 
-    # arXiv
-    docs = sorted(list(PDFS.glob("*.pdf")) + list(ARTICLES.glob("*.txt")))
-    if docs:
-        st.write(f"arXiv : **{len(docs)} documents** scientifiques EN")
-        for p in docs[:10]:
+    ieee_docs = sorted(PDFS.glob("ieee_*.pdf"))
+    if ieee_docs:
+        st.write(f"IEEE : **{len(ieee_docs)} PDF**")
+        for p in ieee_docs:
+            st.markdown(f"- 📄 {p.name}")
+
+    arxiv_docs = sorted(
+        [p for p in PDFS.glob("*.pdf") if not p.name.startswith("ieee_")]
+        + list(ARTICLES.glob("*.txt"))
+    )
+    if arxiv_docs:
+        st.write(f"arXiv : **{len(arxiv_docs)} documents** scientifiques EN")
+        for p in arxiv_docs[:10]:
             st.markdown(f"- 📄 {p.name}")
 
 with tab_eval:
     st.subheader("Métriques quantitatives")
+
+    ieee_metrics_file = RACINE / "models" / "metrics_ieee.json"
+    if ieee_metrics_file.exists():
+        ieee_metrics = json.loads(ieee_metrics_file.read_text(encoding="utf-8"))
+        st.metric(
+            "IEEE Recall@3",
+            f"{ieee_metrics.get('recall@3', 0) * 100:.1f} %",
+            help=f"{ieee_metrics.get('hits_at_3', 0)}/{ieee_metrics.get('questions', 0)} questions de référence",
+        )
 
     metrics_file = RACINE / "models" / "metrics_combined.json"
     if metrics_file.exists():

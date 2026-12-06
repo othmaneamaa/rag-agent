@@ -1,6 +1,6 @@
 """Genere une reponse ancree dans les passages recupères (RAG complet avec citations)."""
-from pathlib import Path
 import sys
+from pathlib import Path
 
 RACINE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RACINE))
@@ -16,17 +16,21 @@ def _chercher(*args, **kwargs):
     return chercher(*args, **kwargs)
 
 
-PROMPT = """Tu es un assistant documentaire. Reponds a la question en te basant
-UNIQUEMENT sur les extraits fournis ci-dessous. Si la reponse ne s'y trouve pas,
-dis-le clairement. Pour chaque affirmation, cite la source entre crochets,
-au format [source, page].
+PROMPT = """Tu es un assistant documentaire. Réponds à la question en te basant
+UNIQUEMENT sur les extraits fournis ci-dessous.
+
+Si l'information exacte n'est pas présente, mais qu'un extrait contient une information
+proche ou liée, donne cette information en précisant clairement ce que le texte dit
+et ce qu'il ne dit pas. Ne jamais inventer.
+
+Pour chaque affirmation, cite la source entre crochets au format [source, page].
 
 Extraits :
 {extraits}
 
 Question : {question}
 
-Reponse :"""
+Réponse :"""
 
 
 def formater_extraits(passages):
@@ -38,15 +42,15 @@ def formater_extraits(passages):
     return "\n\n".join(lignes)
 
 
-def repondre(question: str, k: int = 4):
+def repondre(question: str, k: int = 4, dataset: str | None = None):
     if not question or not question.strip():
         raise ValueError("question vide")
 
-    passages = _chercher(question, k=k)
+    passages = _chercher(question, k=k, dataset=dataset)
     if not passages:
         return {
             "question": question,
-            "reponse": "Aucun document pertinent trouve dans le corpus.",
+            "reponse": "Aucun document pertinent trouvé dans les corpus indexés.",
             "sources": [],
             "passages": [],
         }
@@ -67,12 +71,19 @@ def repondre(question: str, k: int = 4):
 
 
 if __name__ == "__main__":
+    import argparse
     import sys as _sys
-    question = " ".join(_sys.argv[1:]) or "Qu'est-ce que le RAG ?"
-    resultat = repondre(question)
+    if hasattr(_sys.stdout, "reconfigure"):
+        _sys.stdout.reconfigure(encoding="utf-8")
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--dataset", choices=["ieee", "piaf", "arxiv"])
+    parser.add_argument("question", nargs="*", default=["Qu'est-ce que le RAG ?"])
+    args = parser.parse_args()
+    question = " ".join(args.question)
+    resultat = repondre(question, dataset=args.dataset)
     print(f"Question : {resultat['question']}\n")
     print("Reponse :")
-    print(resultat["reponse"])
+    print(resultat["reponse"].replace("\u202f", " ").replace("\u00a0", " "))
     print()
     print("Sources :")
     for i, s in enumerate(resultat["sources"], 1):

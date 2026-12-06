@@ -7,9 +7,9 @@ from src.config import EMBEDDING_MODEL
 
 
 @lru_cache(maxsize=1)
-def charger_modele() -> SentenceTransformer:
+def charger_modele(model_name: str | None = None) -> SentenceTransformer:
     """Le modele est charge une seule fois par processus."""
-    return SentenceTransformer(EMBEDDING_MODEL)
+    return SentenceTransformer(model_name or EMBEDDING_MODEL)
 
 
 def encoder(textes, modele=None):

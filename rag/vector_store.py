@@ -1,44 +1,49 @@
 """Base vectorielle ChromaDB persistante."""
 import os
-os.environ["ANONYMIZED_TELEMETRY"] = "False"
 
-try:
-    import chromadb.telemetry.posthog.posthog as _ph
-    if hasattr(_ph, "Posthog"):
-        _ph.Posthog.capture = lambda *args, **kwargs: None
-except Exception:
-    pass
+os.environ["ANONYMIZED_TELEMETRY"] = "False"
 
 import chromadb
 from chromadb.config import Settings
 
-from src.config import CHROMA
+from src.config import CHROMA, CHROMA_IEEE
 
 COLLECTION = "documents"
 
 
-def creer_collection(reinitialiser: bool = False):
+def creer_collection(
+    reinitialiser: bool = False,
+    dataset: str | None = None,
+):
     """Cree (ou recupere) une collection persistante.
 
     Si reinitialiser=True, supprime la collection existante pour eviter
     les conflits d'identifiants lors d'une re-indexation.
     """
+    path = CHROMA_IEEE if dataset == "ieee" else CHROMA
+    collection_name = "ieee_documents" if dataset == "ieee" else COLLECTION
     client = chromadb.PersistentClient(
-        path=str(CHROMA),
+        path=str(path),
         settings=Settings(anonymized_telemetry=False),
     )
     if reinitialiser:
         try:
-            client.delete_collection(name=COLLECTION)
+            client.delete_collection(name=collection_name)
         except Exception:
             pass
     return client.get_or_create_collection(
-        name=COLLECTION,
+        name=collection_name,
         metadata={"hnsw:space": "cosine"},
     )
 
 
-def indexer(collection, passages, embeddings, taille_lot: int = 500):
+def indexer(
+    collection,
+    passages,
+    embeddings,
+    taille_lot: int = 500,
+    id_prefix: str = "p",
+):
     """Ajoute les passages et leurs vecteurs a la collection par lots."""
     if not passages:
         raise ValueError("aucun passage a indexer")
@@ -49,7 +54,7 @@ def indexer(collection, passages, embeddings, taille_lot: int = 500):
         lot_passages = passages[debut:fin]
         lot_embeddings = embeddings[debut:fin]
         collection.upsert(
-            ids=[f"p{i}" for i in range(debut, fin)],
+            ids=[f"{id_prefix}{i}" for i in range(debut, fin)],
             documents=[p.page_content for p in lot_passages],
             metadatas=[
                 {

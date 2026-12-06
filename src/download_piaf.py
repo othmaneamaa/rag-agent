@@ -13,7 +13,6 @@ Sinon, creer les fichiers de base pour tester le pipeline.
 import argparse
 import csv
 import json
-import random
 import re
 import sys
 from pathlib import Path
@@ -141,7 +140,7 @@ def preparer_dataset_local():
             {"question": "Pour quelles recherches Einstein a-t-il reu le prix Nobel ?", "source_attendue": "p140295218253479"},
         ]
         ecrire_csv(questions_corpus, DATA / "corpus_exemple.csv")
-        print(f"  cree: data/corpus_exemple.csv (questions exemple)")
+        print("  cree: data/corpus_exemple.csv (questions exemple)")
 
     # Creer questions_hors_corpus.csv
     questions_hors = generer_questions_hors_corpus()

@@ -1,8 +1,6 @@
 """Tests d'environnement du projet RAG (idem tests/test_environment.py du TP)."""
 from pathlib import Path
 
-import pytest
-
 ROOT = Path(__file__).resolve().parents[1]
 
 

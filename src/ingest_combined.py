@@ -6,11 +6,14 @@ Indexe les deux datasets dans la même collection ChromaDB avec un champ
 Usage :
     python src/ingest_combined.py
 """
+import argparse
 import csv
 import re
 import sys
 from collections import Counter
 from pathlib import Path
+
+import yaml
 
 RACINE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RACINE))
@@ -78,20 +81,24 @@ def ingest_piaf() -> list[Document]:
     return documents
 
 
-def ingest_arxiv() -> list[Document]:
+def ingest_arxiv(chunk_size: int, chunk_overlap: int) -> list[Document]:
     """Ingestion du corpus arXiv (PDFs scientifiques EN, avec chunking)."""
     print("=" * 60)
     print("2. Ingestion arXiv (PDFs scientifiques)")
     print("=" * 60)
 
-    documents = charger_tous_documents()
+    documents = [
+        document
+        for document in charger_tous_documents()
+        if not document.metadata.get("source", "").startswith("ieee_")
+    ]
     print(f"   {len(documents)} pages/articles chargés")
 
     if not documents:
         print("   Aucun document arXiv trouvé. arXiv ignore.")
         return []
 
-    passages = decouper(documents)
+    passages = decouper(documents, chunk_size, chunk_overlap)
     # Marquer chaque passage arXiv avec dataset=arxiv
     for p in passages:
         if "dataset" not in p.metadata:
@@ -102,8 +109,24 @@ def ingest_arxiv() -> list[Document]:
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--source", default=None)
+    parser.add_argument("--chunk-size", type=int, default=None)
+    parser.add_argument("--chunk-overlap", type=int, default=None)
+    parser.add_argument("--embedding-model", default=None)
+    args = parser.parse_args()
+
+    with (RACINE / "params.yaml").open(encoding="utf-8") as f:
+        params = yaml.safe_load(f)
+    ingest = params["ingest"]
+
+    args.source = args.source or ingest["source"]
+    args.chunk_size = args.chunk_size or ingest["chunk_size"]
+    args.chunk_overlap = args.chunk_overlap if args.chunk_overlap is not None else ingest["chunk_overlap"]
+    args.embedding_model = args.embedding_model or ingest["embedding_model"]
+
     import os
-    dataset_source = os.getenv("DATASET_SOURCE", "piaf+arxiv")
+    dataset_source = os.getenv("DATASET_SOURCE", args.source)
     print("=" * 60)
     print(f"Ingestion combinée - Source: {dataset_source}")
     print("=" * 60)
@@ -115,7 +138,7 @@ def main():
         all_documents.extend(docs_piaf)
 
     if dataset_source in ("arxiv", "piaf+arxiv"):
-        docs_arxiv = ingest_arxiv()
+        docs_arxiv = ingest_arxiv(args.chunk_size, args.chunk_overlap)
         all_documents.extend(docs_arxiv)
 
     if not all_documents:
@@ -126,7 +149,7 @@ def main():
     print("3. Génération des embeddings + Indexation ChromaDB")
     print("=" * 60)
 
-    modele = charger_modele()
+    modele = charger_modele(args.embedding_model)
     textes = [p.page_content for p in all_documents]
     vecteurs = encoder(textes, modele)
     print(f"   {len(vecteurs)} embeddings générés")

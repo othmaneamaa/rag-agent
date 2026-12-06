@@ -6,8 +6,9 @@ services:
     ports:
       - "8000:8000"
     environment:
-      - OLLAMA_BASE_URL=http://host.docker.internal:11434
+      - OLLAMA_BASE_URL=http://ollama:11434
       - LLM_MODEL=llama3.2
+      - LLM_MODE=${LLM_MODE:-ollama}
       - CHUNK_SIZE=512
       - CHUNK_OVERLAP=50
       - TOP_K=4

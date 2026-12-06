@@ -1,0 +1,16 @@
+prepare:
+  seed: 42
+
+ingest:
+  source: "piaf+arxiv"
+  chunk_size: 512
+  chunk_overlap: 50
+  embedding_model: "intfloat/multilingual-e5-small"
+
+evaluate:
+  top_k: 10
+  threshold: 0.19
+  ieee_threshold: 0.19
+
+promote:
+  min_recall3: 0.80
