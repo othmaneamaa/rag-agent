@@ -84,7 +84,8 @@ label p { color: var(--doux) !important; }
     border-radius: 999px; border: 1px solid var(--bord); background: var(--carte); color: var(--texte);
     font-size: 0.85rem; transition: transform 0.15s, background 0.2s, border-color 0.2s;
 }
-.stButton > button p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stButton > button { overflow: hidden; max-width: 100%; }
+.stButton > button * { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .stButton > button:hover { transform: translateY(-1px); border-color: rgba(255,255,255,0.3); background: rgba(255,255,255,0.1); color: white; }
 .stButton > button[kind="primary"] {
     border: 0; border-radius: 14px; padding: 0.75rem 1rem; font-weight: 650; font-size: 1rem; color: white;
@@ -94,9 +95,9 @@ label p { color: var(--doux) !important; }
 .stButton > button[kind="primary"]:hover { box-shadow: 0 14px 36px rgba(236, 72, 153, 0.45); transform: translateY(-2px); }
 
 /* Conteneur de la réponse (repéré par la marque .marque-reponse) */
-[data-testid="stVerticalBlockBorderWrapper"]:has(.marque-reponse),
-[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] .marque-reponse),
-[data-testid="stVerticalBlock"]:has(> .element-container .marque-reponse) {
+[data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"] > [data-testid="stElementContainer"] > [data-testid="stMarkdown"] .marque-reponse),
+[data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"] > .element-container > .stMarkdown .marque-reponse),
+[data-testid="stVerticalBlock"]:has(> [data-testid="stElementContainer"] > [data-testid="stMarkdown"] .marque-reponse) {
     border-radius: 18px !important; border: 1px solid rgba(139, 92, 246, 0.5) !important;
     background: linear-gradient(160deg, rgba(139, 92, 246, 0.14), rgba(236, 72, 153, 0.05));
     box-shadow: 0 20px 60px rgba(139, 92, 246, 0.18); animation: apparition 0.5s ease both;

@@ -165,7 +165,8 @@ with tab_question:
     st.markdown('<div class="etiquette">Questions d\'exemple</div>', unsafe_allow_html=True)
     colonnes = st.columns(len(QUESTIONS_EXEMPLE))
     for col, q in zip(colonnes, QUESTIONS_EXEMPLE, strict=True):
-        if col.button(q, key=f"ex-{q}", use_container_width=True):
+        court = q if len(q) <= 34 else q[:33].rstrip() + "…"
+        if col.button(court, key=f"ex-{q}", help=q, use_container_width=True):
             st.session_state.question = q
 
     col_q, col_reglages = st.columns([3, 1], gap="large")
